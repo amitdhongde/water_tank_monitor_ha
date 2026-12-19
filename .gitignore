@@ -1,0 +1,26 @@
+# Home Assistant runtime data
+.cache/
+.cloud/
+.storage/
+tts/
+**/__pycache__/
+*.py[cod]
+
+# Third-party Home Assistant frontend resources
+www/community/
+
+# Home Assistant generated files
+.HA_VERSION
+*.lock
+home-assistant.log*
+home-assistant_v2.db*
+
+# Secrets and credentials
+secrets.yaml
+
+# Environment and local files
+.env
+.env.*
+*.bak
+*.tmp
+.DS_Store

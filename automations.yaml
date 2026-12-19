@@ -1,0 +1,22 @@
+- id: water_tank_device_registration
+  alias: Water Tank - Detect New Device
+  description: Detect ESP32 water tank monitor registration announcements
+
+  triggers:
+    - trigger: mqtt
+      topic: water_tank/devices/register
+
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: "water_tank_{{ trigger.payload_json.unique_id | default('unknown') }}"
+        title: "Water Tank Device Registration"
+        message: |
+          A water tank monitor has announced itself.
+
+          Unique ID: {{ trigger.payload_json.unique_id | default('Unknown') }}
+          MAC Address: {{ trigger.payload_json.mac_address | default('Unknown') }}
+          Model: {{ trigger.payload_json.model | default('Unknown') }}
+          Firmware: {{ trigger.payload_json.firmware_version | default('Unknown') }}
+
+  mode: queued

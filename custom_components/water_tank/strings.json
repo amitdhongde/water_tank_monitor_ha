@@ -1,0 +1,41 @@
+
+{
+  "options": {
+    "step": {
+      "init": {
+        "title": "Manage Water Tank Devices",
+        "description": "Select a discovered device to manage.",
+        "data": {
+          "unique_id": "Device"
+        }
+      },
+      "manage_device": {
+        "title": "Device Management",
+        "description": "Hardware ID: {unique_id}\nModel: {model}\nMAC Address: {mac_address}",
+        "data": {
+          "registration_status": "Registration Status",
+          "assigned_tank": "Assigned Tank",
+          "tank_area_cm2": "Tank Area (cm²)",
+          "full_distance_cm": "Full Distance (cm)",
+          "empty_distance_cm": "Empty Distance (cm)",
+          "warning_threshold_percent": "Warning Threshold (%)",
+          "measurement_interval_seconds": "Measurement Interval (seconds)"
+        },
+        "error": {
+          "invalid_distance": "Empty distance must be greater than full distance."
+        }
+      }
+
+    },
+    "abort": {
+      "no_devices": {
+        "title": "No Devices Found",
+        "description": "No water tank devices have registered yet."
+      },
+      "device_not_found": {
+        "title": "Device Not Found",
+        "description": "The selected device is no longer available."
+      }
+    }
+  }
+}

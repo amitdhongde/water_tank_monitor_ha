@@ -1,0 +1,121 @@
+
+# ------------------------------------------
+# Water Tank Device Registry
+# ------------------------------------------
+
+input_text:
+
+  # Device 1
+  water_tank_device_1_unique_id:
+    name: Water Tank Device 1 - Hardware ID
+    max: 20
+
+  water_tank_device_1_mac:
+    name: Water Tank Device 1 - MAC Address
+    max: 17
+
+  water_tank_device_1_model:
+    name: Water Tank Device 1 - Model
+    max: 40
+
+  water_tank_device_1_mqtt_client_id:
+    name: Water Tank Device 1 - MQTT Client ID
+    max: 64
+
+  water_tank_device_1_mqtt_device_id:
+    name: Water Tank Device 1 - MQTT Device ID
+    max: 64
+
+  # Device 2
+  water_tank_device_2_unique_id:
+    name: Water Tank Device 2 - Hardware ID
+    max: 20
+
+  water_tank_device_2_mac:
+    name: Water Tank Device 2 - MAC Address
+    max: 17
+
+  water_tank_device_2_model:
+    name: Water Tank Device 2 - Model
+    max: 40
+
+  water_tank_device_2_mqtt_client_id:
+    name: Water Tank Device 2 - MQTT Client ID
+    max: 64
+
+  water_tank_device_2_mqtt_device_id:
+    name: Water Tank Device 2 - MQTT Device ID
+    max: 64
+
+  # Device 3
+  water_tank_device_3_unique_id:
+    name: Water Tank Device 3 - Hardware ID
+    max: 20
+
+  water_tank_device_3_mac:
+    name: Water Tank Device 3 - MAC Address
+    max: 17
+
+  water_tank_device_3_model:
+    name: Water Tank Device 3 - Model
+    max: 40
+
+  water_tank_device_3_mqtt_client_id:
+    name: Water Tank Device 3 - MQTT Client ID
+    max: 64
+
+  water_tank_device_3_mqtt_device_id:
+    name: Water Tank Device 3 - MQTT Device ID
+    max: 64
+
+input_select:
+
+  # Registration status for each device
+  water_tank_device_1_status:
+    name: Water Tank Device 1 - Registration Status
+    options:
+      - Empty
+      - Pending
+      - Registered
+      - Disabled
+
+  water_tank_device_2_status:
+    name: Water Tank Device 2 - Registration Status
+    options:
+      - Empty
+      - Pending
+      - Registered
+      - Disabled
+
+  water_tank_device_3_status:
+    name: Water Tank Device 3 - Registration Status
+    options:
+      - Empty
+      - Pending
+      - Registered
+      - Disabled
+
+  # Tank assignment
+  water_tank_device_1_tank:
+    name: Water Tank Device 1 - Assigned Tank
+    options:
+      - Unassigned
+      - Tank 1
+      - Tank 2
+      - Tank 3
+
+  water_tank_device_2_tank:
+    name: Water Tank Device 2 - Assigned Tank
+    options:
+      - Unassigned
+      - Tank 1
+      - Tank 2
+      - Tank 3
+
+  water_tank_device_3_tank:
+    name: Water Tank Device 3 - Assigned Tank
+    options:
+      - Unassigned
+      - Tank 1
+      - Tank 2
+      - Tank 3

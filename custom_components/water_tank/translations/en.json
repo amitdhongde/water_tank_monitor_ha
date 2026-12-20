@@ -1,0 +1,55 @@
+
+{
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Tank Monitor Settings",
+        "description": "Manage devices or configure global heartbeat settings.",
+        "menu_options": {
+          "select_device": "Manage Devices",
+          "heartbeat_settings": "Heartbeat Settings"
+        }        
+      },
+      "select_device": {
+        "title": "Manage Water Tank Devices",
+        "description": "Select a discovered device to manage.",
+        "data": {
+          "unique_id": "Device"
+        }
+      },
+      "manage_device": {
+        "title": "Device Management",
+        "description": "Hardware ID: {unique_id}\nModel: {model}\nMAC Address: {mac_address}",
+        "data": {
+          "registration_status": "Registration Status",
+          "assigned_tank": "Assigned Tank",
+          "tank_area_cm2": "Tank Area (cm²)",
+          "full_distance_cm": "Full Distance (cm)",
+          "empty_distance_cm": "Empty Distance (cm)",
+          "warning_threshold_percent": "Warning Threshold (%)",
+          "measurement_interval_seconds": "Measurement Interval (seconds)"
+        },
+        "error": {
+          "invalid_distance": "Empty distance must be greater than full distance."
+        }
+      },
+      "heartbeat_settings": {
+        "title": "Heartbeat Settings",
+        "description": "Configure how long Home Assistant waits before marking a device as disconnected.",
+        "data": {
+          "offline_timeout_minutes": "Device Offline Timeout (minutes)"
+        }
+      }
+    },
+    "abort": {
+      "no_devices": {
+        "title": "No Devices Found",
+        "description": "No water tank devices have registered yet."
+      },
+      "device_not_found": {
+        "title": "Device Not Found",
+        "description": "The selected device is no longer available."
+      }
+    }
+  }
+}

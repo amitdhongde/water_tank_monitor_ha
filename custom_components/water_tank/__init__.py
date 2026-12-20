@@ -3,11 +3,16 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.const import Platform
 
 from . import mqtt
 from .registry import DeviceRegistry
 
 DOMAIN = "water_tank"
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,6 +48,8 @@ async def async_setup_entry(
         "unsubscribe_status": unsubscribe_status,
     }
 
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
     _LOGGER.info(
         "Water Tank Monitor registration and status listeners started"
     )
@@ -55,6 +62,9 @@ async def async_unload_entry(
     entry: ConfigEntry,
 ) -> bool:
     """Unload Water Tank Monitor."""
+
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
 
     data = hass.data[DOMAIN].pop(entry.entry_id)
 

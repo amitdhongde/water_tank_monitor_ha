@@ -90,6 +90,9 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
             "measurement_interval_seconds": current.get(
                 "measurement_interval_seconds", 60
             ),
+            "offline_timeout_minutes": self.config_entry.options.get(
+                "offline_timeout_minutes", 5
+            ),
         }
 
         schema = vol.Schema({
@@ -133,6 +136,14 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
                 vol.Coerce(int),
                 vol.Range(min=10, max=86400),
             ),
+
+            vol.Required(
+                "offline_timeout_minutes",
+                default=defaults["offline_timeout_minutes"],
+            ): vol.All(
+                vol.Coerce(int),
+                vol.Range(min=1, max=30),
+            ),
         })
 
         if user_input is None:
@@ -160,9 +171,9 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
 
         assigned_tank = user_input["assigned_tank"].strip() or None
 
-        configuration = {
+        # Build the proposed device configuration without changing its version.
+        new_configuration = {
             "schema_version": 1,
-            "config_version": device.get("config_version", 0) + 1,
             "tank_id": assigned_tank,
             "tank_area_cm2": user_input["tank_area_cm2"],
             "full_distance_cm": user_input["full_distance_cm"],
@@ -175,27 +186,57 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
             ],
         }
 
-        await registry.async_update_device(
-            self.selected_unique_id,
-            {
-                "registration_status": user_input["registration_status"],
-                "assigned_tank": assigned_tank,
-                "configuration": configuration,
-                "config_version": configuration["config_version"],
-            },
+        # Check whether any ESP32 configuration field has changed.
+        configuration_changed = any(
+            current.get(key) != value
+            for key, value in new_configuration.items()
         )
 
-        if (
+        previous_status = device.get("registration_status", "pending")
+
+        if configuration_changed:
+            config_version = device.get("config_version", 0) + 1
+            new_configuration["config_version"] = config_version
+        else:
+            config_version = device.get("config_version", 0)
+            new_configuration["config_version"] = config_version
+
+        updates = {
+            "registration_status": user_input["registration_status"],
+            "assigned_tank": assigned_tank,
+        }
+
+        if configuration_changed:
+            updates["configuration"] = new_configuration
+            updates["config_version"] = config_version
+
+        await registry.async_update_device(
+            self.selected_unique_id,
+            updates,
+        )
+
+        # Publish only when the device configuration changed or
+        # the device has just transitioned to registered.
+        should_publish = (
             user_input["registration_status"] == "registered"
             and assigned_tank
-        ):
+            and config_version > 0
+            and (
+                configuration_changed
+                or device.get("reported_config_version") != config_version
+            )
+        )
+
+        if should_publish:
             await mqtt.async_publish_device_config(
                 self.hass,
                 self.selected_unique_id,
-                configuration,
+                new_configuration,
             )
 
         return self.async_create_entry(
             title="",
-            data={},
+            data={
+                "offline_timeout_minutes": user_input["offline_timeout_minutes"],
+            },
         )

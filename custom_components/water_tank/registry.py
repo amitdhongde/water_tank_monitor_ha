@@ -1,16 +1,28 @@
 
-from homeassistant.helpers.storage import Store
-from homeassistant.util import dt as dt_util
 import logging
+
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.util import dt as dt_util
 
 _LOGGER = logging.getLogger(__name__)
 
 STORE_VERSION = 1
 
+
+def device_updated_signal(unique_id):
+    """Return the update signal for a specific device."""
+    return f"water_tank_device_updated_{unique_id}"
+
+
+DEVICE_UPDATED_SIGNAL = "water_tank_device_updated"
+
+
 class DeviceRegistry:
     """Persistent registry of water tank devices."""
 
     def __init__(self, hass, entry_id):
+        self.hass = hass
         self.store = Store(
             hass,
             STORE_VERSION,
@@ -21,6 +33,14 @@ class DeviceRegistry:
     async def async_load(self):
         """Load registered devices from persistent storage."""
         self.devices = await self.store.async_load() or {}
+
+    def _notify_device_updated(self, unique_id):
+        """Notify listeners that a device record has changed."""
+        async_dispatcher_send(
+            self.hass,
+            DEVICE_UPDATED_SIGNAL,
+            unique_id,
+        )
 
     async def async_process_registration(self, payload):
         """Process a device registration announcement."""
@@ -54,6 +74,7 @@ class DeviceRegistry:
         device["last_seen"] = now
 
         await self.store.async_save(self.devices)
+        self._notify_device_updated(unique_id)
 
         return is_new, device
 
@@ -85,26 +106,24 @@ class DeviceRegistry:
         if config_status not in ("applied", "already_applied"):
             return False
 
+        now = dt_util.utcnow().isoformat()
+
         device["reported_config_version"] = config_version
         device["config_status"] = config_status
-        device["config_ack_at"] = dt_util.utcnow().isoformat()
+        device["config_ack_at"] = now
+        device["last_seen"] = now
 
         if firmware_version is not None:
             device["reported_firmware_version"] = firmware_version
 
         await self.store.async_save(self.devices)
+        self._notify_device_updated(unique_id)
 
-        _LOGGER.info(
-            "Device status persisted: %s",
-            {
-                "unique_id": unique_id,
-                "reported_config_version": device["reported_config_version"],
-                "config_status": device["config_status"],
-                "config_ack_at": device["config_ack_at"],
-                "reported_firmware_version": device.get(
-                    "reported_firmware_version"
-                ),
-            },
+        _LOGGER.debug(
+            "Device %s acknowledged configuration version %s: %s",
+            unique_id,
+            config_version,
+            config_status,
         )
 
         return True
@@ -134,5 +153,6 @@ class DeviceRegistry:
         device["updated_at"] = dt_util.utcnow().isoformat()
 
         await self.store.async_save(self.devices)
+        self._notify_device_updated(unique_id)
 
         return True

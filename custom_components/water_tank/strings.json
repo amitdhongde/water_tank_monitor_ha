@@ -19,13 +19,13 @@
           "full_distance_cm": "Full Distance (cm)",
           "empty_distance_cm": "Empty Distance (cm)",
           "warning_threshold_percent": "Warning Threshold (%)",
-          "measurement_interval_seconds": "Measurement Interval (seconds)"
+          "measurement_interval_seconds": "Measurement Interval (seconds)",
+          "offline_timeout_minutes": "Device Offline Timeout (minutes)"
         },
         "error": {
           "invalid_distance": "Empty distance must be greater than full distance."
         }
       }
-
     },
     "abort": {
       "no_devices": {

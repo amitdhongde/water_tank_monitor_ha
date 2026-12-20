@@ -38,6 +38,17 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
         self.selected_unique_id = None
 
     async def async_step_init(self, user_input=None):
+        """Show the options menu."""
+
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=[
+                "select_device",
+                "heartbeat_settings",
+            ],
+        )
+
+    async def async_step_select_device(self, user_input=None):
         """Select a device."""
 
         registry = self.hass.data[DOMAIN][self.config_entry.entry_id]["registry"]
@@ -58,10 +69,42 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
         }
 
         return self.async_show_form(
-            step_id="init",
+            step_id="select_device",
             data_schema=vol.Schema({
                 vol.Required("unique_id"): vol.In(device_options),
             }),
+        )
+
+    async def async_step_heartbeat_settings(self, user_input=None):
+        """Configure the global heartbeat timeout."""
+
+        current_timeout = self.config_entry.options.get(
+            "offline_timeout_minutes", 5
+        )
+
+        schema = vol.Schema({
+            vol.Required(
+                "offline_timeout_minutes",
+                default=current_timeout,
+            ): vol.All(
+                vol.Coerce(int),
+                vol.Range(min=1, max=30),
+            ),
+        })
+
+        if user_input is None:
+            return self.async_show_form(
+                step_id="heartbeat_settings",
+                data_schema=schema,
+            )
+
+        return self.async_create_entry(
+            title="",
+            data={
+                "offline_timeout_minutes": user_input[
+                    "offline_timeout_minutes"
+                ],
+            },
         )
 
     async def async_step_manage_device(self, user_input=None):
@@ -89,9 +132,6 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
             ),
             "measurement_interval_seconds": current.get(
                 "measurement_interval_seconds", 60
-            ),
-            "offline_timeout_minutes": self.config_entry.options.get(
-                "offline_timeout_minutes", 5
             ),
         }
 
@@ -135,14 +175,6 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
             ): vol.All(
                 vol.Coerce(int),
                 vol.Range(min=10, max=86400),
-            ),
-
-            vol.Required(
-                "offline_timeout_minutes",
-                default=defaults["offline_timeout_minutes"],
-            ): vol.All(
-                vol.Coerce(int),
-                vol.Range(min=1, max=30),
             ),
         })
 
@@ -236,7 +268,5 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
 
         return self.async_create_entry(
             title="",
-            data={
-                "offline_timeout_minutes": user_input["offline_timeout_minutes"],
-            },
+            data={},
         )

@@ -3,6 +3,10 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Tank Monitor Settings",
+        "description": "Manage devices or configure global heartbeat settings."
+      },
+      "select_device": {
         "title": "Manage Water Tank Devices",
         "description": "Select a discovered device to manage.",
         "data": {
@@ -19,11 +23,17 @@
           "full_distance_cm": "Full Distance (cm)",
           "empty_distance_cm": "Empty Distance (cm)",
           "warning_threshold_percent": "Warning Threshold (%)",
-          "measurement_interval_seconds": "Measurement Interval (seconds)",
-          "offline_timeout_minutes": "Device Offline Timeout (minutes)"
+          "measurement_interval_seconds": "Measurement Interval (seconds)"
         },
         "error": {
           "invalid_distance": "Empty distance must be greater than full distance."
+        }
+      },
+      "heartbeat_settings": {
+        "title": "Heartbeat Settings",
+        "description": "Configure how long Home Assistant waits before marking a device as disconnected.",
+        "data": {
+          "offline_timeout_minutes": "Device Offline Timeout (minutes)"
         }
       }
     },

@@ -1,6 +1,10 @@
 
 {
   "options": {
+    "menu_options": {
+      "select_device": "Manage Devices",
+      "heartbeat_settings": "Heartbeat Settings"
+    },
     "step": {
       "init": {
         "title": "Water Tank Monitor Settings",

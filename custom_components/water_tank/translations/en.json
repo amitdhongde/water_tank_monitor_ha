@@ -23,6 +23,7 @@
         "data": {
           "registration_status": "Registration Status",
           "assigned_tank": "Assigned Tank",
+          "tank_name": "Tank Name",
           "tank_area_cm2": "Tank Area (cm²)",
           "full_distance_cm": "Full Distance (cm)",
           "empty_distance_cm": "Empty Distance (cm)",
@@ -30,7 +31,8 @@
           "measurement_interval_seconds": "Measurement Interval (seconds)"
         },
         "error": {
-          "invalid_distance": "Empty distance must be greater than full distance."
+          "invalid_distance": "Empty distance must be greater than full distance.",
+          "required": "This field is required."
         }
       },
       "heartbeat_settings": {

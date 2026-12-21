@@ -124,6 +124,7 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
                 "registration_status", "pending"
             ),
             "assigned_tank": device.get("assigned_tank") or "",
+            "tank_name": current.get("tank_name", ""),
             "tank_area_cm2": current.get("tank_area_cm2", 7853.98),
             "full_distance_cm": current.get("full_distance_cm", 25.0),
             "empty_distance_cm": current.get("empty_distance_cm", 65.0),
@@ -144,6 +145,11 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(
                 "assigned_tank",
                 default=defaults["assigned_tank"],
+            ): str,
+
+            vol.Optional(
+                "tank_name",
+                default=defaults["tank_name"],
             ): str,
 
             vol.Required(
@@ -200,13 +206,45 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
                     "mac_address": device.get("mac_address", "Unknown"),
                 },
             )
-
+        # Validate that if an assigned tank is provided
         assigned_tank = user_input["assigned_tank"].strip() or None
+
+        # Extract and strip the tank name from user input
+        tank_name = user_input["tank_name"].strip()
+
+        # Validate that if an assigned tank is provided
+        if assigned_tank and not tank_name:
+            return self.async_show_form(
+                step_id="manage_device",
+                data_schema=schema,
+                errors={"tank_name": "required"},
+                description_placeholders={
+                    "unique_id": self.selected_unique_id,
+                    "model": device.get("model", "Unknown"),
+                    "mac_address": device.get("mac_address", "Unknown"),
+                },
+            )
+
+        # Validate that a registered device has an assigned tank
+        if user_input["registration_status"] == "registered":
+            if not assigned_tank:
+                return self.async_show_form(
+                    step_id="manage_device",
+                    data_schema=schema,
+                    errors={"assigned_tank": "required"},
+                    description_placeholders={
+                        "unique_id": self.selected_unique_id,
+                        "model": device.get("model", "Unknown"),
+                        "mac_address": device.get("mac_address", "Unknown"),
+                    },
+                )
 
         # Build the proposed device configuration without changing its version.
         new_configuration = {
             "schema_version": 1,
+            "registration_status": user_input["registration_status"],
             "tank_id": assigned_tank,
+            "tank_name": tank_name,
             "tank_area_cm2": user_input["tank_area_cm2"],
             "full_distance_cm": user_input["full_distance_cm"],
             "empty_distance_cm": user_input["empty_distance_cm"],
@@ -247,14 +285,17 @@ class WaterTankOptionsFlow(config_entries.OptionsFlow):
             updates,
         )
 
-        # Publish only when the device configuration changed or
-        # the device has just transitioned to registered.
+        # Publish when the device configuration or registration status changes.
+        status_changed = (
+            previous_status != user_input["registration_status"]
+        )
+
         should_publish = (
-            user_input["registration_status"] == "registered"
-            and assigned_tank
+            assigned_tank
             and config_version > 0
             and (
                 configuration_changed
+                or status_changed
                 or device.get("reported_config_version") != config_version
             )
         )
